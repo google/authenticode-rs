@@ -45,7 +45,7 @@ pub use pe::{PeOffsetError, PeOffsets, PeTrait};
 pub use signature::{
     AuthenticodeSignature, AuthenticodeSignatureParseError, DigestInfo,
     SPC_INDIRECT_DATA_OBJID, SpcAttributeTypeAndOptionalValue,
-    SpcIndirectDataContent,
+    SpcIndirectDataContent, certificate_fingerprint,
 };
 pub use win_cert::{
     AttributeCertificate, AttributeCertificateAuthenticodeError,
