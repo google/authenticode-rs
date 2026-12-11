@@ -10,9 +10,9 @@ use cms::content_info::CmsVersion;
 use cms::content_info::ContentInfo;
 use cms::signed_data::{SignedData, SignerInfo};
 use core::fmt::{self, Display, Formatter};
-use der::Decode;
 use der::asn1::{ObjectIdentifier, OctetString};
-use der::{Sequence, SliceReader};
+use der::{Decode, Encode, Sequence, SliceReader};
+use digest::{Digest, Output};
 use x509_cert::Certificate;
 
 /// OID for [`SpcIndirectDataContent`].
@@ -253,6 +253,8 @@ impl AuthenticodeSignature {
     }
 
     /// Get the certificate chain.
+    ///
+    /// Use [`certificate_fingerprint`] to compute a fingerprint for a certificate.
     pub fn certificates(&self) -> impl Iterator<Item = &Certificate> {
         self.signed_data
             .certificates
@@ -268,4 +270,19 @@ impl AuthenticodeSignature {
                 }
             })
     }
+}
+
+/// Compute the fingerprint of an X.509 certificate using the selected digest.
+///
+/// The digest covers the complete certificate as re-encoded in DER. For
+/// canonical DER input, this matches the fingerprint of the original
+/// certificate bytes.
+///
+/// # Errors
+///
+/// Returns an error if the certificate cannot be encoded as DER.
+pub fn certificate_fingerprint<D: Digest>(
+    certificate: &Certificate,
+) -> der::Result<Output<D>> {
+    Ok(D::digest(certificate.to_der()?))
 }
